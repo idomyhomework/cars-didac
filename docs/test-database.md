@@ -20,10 +20,9 @@ pnpm test:watch    # modo watch
 Qué pasa en cada ejecución (`tests/globalSetup.ts`):
 
 1. Borra `platinumdidaccars_test` si existe y la crea vacía.
-2. Cada suite llama a `getPayload`, que crea el esquema con el push de
-   desarrollo de Payload (no hay migraciones todavía). El push no se hace con
-   `NODE_ENV=production`; Vitest usa `NODE_ENV=test`. Cuando existan
-   migraciones, este paso pasará a ser `payload migrate`.
+2. Crea el esquema con `payload migrate`, igual que en producción. Si cambias una
+   colección sin crear su migración, los tests que usen ese campo fallan
+   (ver [despliegue-vercel.md](despliegue-vercel.md#cambios-en-el-esquema)).
 3. Al acabar, borra la base de test.
 
 Vitest sobrescribe `DATABASE_URL` y `PAYLOAD_SECRET` (ver

@@ -222,6 +222,8 @@ export interface Media {
    * Texto alternativo (accesibilidad y SEO). Ej.: «BMW X5 M negro, lateral».
    */
   alt: string;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -568,6 +570,8 @@ export interface SolicitudesSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

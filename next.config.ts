@@ -7,6 +7,11 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  // Solo para la demo: que los buscadores no indexen nada, tampoco el panel ni las fotos.
+  headers: async () =>
+    process.env.NOINDEX === 'true'
+      ? [{ source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }]
+      : [],
   images: {
     localPatterns: [
       {
