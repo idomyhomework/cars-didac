@@ -2,6 +2,12 @@ import type { GlobalConfig } from 'payload'
 
 import { isStaff } from '../access/roles'
 
+/** Estos enlaces se publican tal cual en el pie: solo se admiten direcciones web completas. */
+const validarEnlace = (value: string | null | undefined) =>
+  !value ||
+  (/^https?:\/\//i.test(value) && URL.canParse(value)) ||
+  'Escribe la dirección completa, por ejemplo: https://www.instagram.com/tu-cuenta'
+
 /**
  * Configuración del sitio: datos de contacto (cabecera, pie, botones) y
  * contenido editable de la portada. Permite a la empresa actualizar la web
@@ -35,15 +41,16 @@ export const Configuracion: GlobalConfig = {
               name: 'googlePlaceUrl',
               type: 'text',
               label: 'Enlace de Google (reseñas / ubicación)',
+              validate: validarEnlace,
             },
           ],
         },
         {
           label: 'Redes sociales',
           fields: [
-            { name: 'instagram', type: 'text' },
-            { name: 'facebook', type: 'text' },
-            { name: 'youtube', type: 'text' },
+            { name: 'instagram', type: 'text', validate: validarEnlace },
+            { name: 'facebook', type: 'text', validate: validarEnlace },
+            { name: 'youtube', type: 'text', validate: validarEnlace },
           ],
         },
         {
@@ -56,7 +63,8 @@ export const Configuracion: GlobalConfig = {
               type: 'relationship',
               relationTo: 'vehiculos',
               label: 'Vehículo principal',
-              admin: { description: 'Vehículo destacado en la imagen de portada.' },
+              admin: { description: 
+                  'Vehículo de la imagen de portada. Si se vende o pasa a borrador, se muestra el primer Destacado.' },
             },
           ],
         },

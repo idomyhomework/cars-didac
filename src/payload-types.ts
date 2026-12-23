@@ -710,7 +710,7 @@ export interface Configuracion {
   heroTitular?: string | null;
   heroSubtitulo?: string | null;
   /**
-   * Vehículo destacado en la imagen de portada.
+   * Vehículo de la imagen de portada. Si se vende o pasa a borrador, se muestra el primer Destacado.
    */
   heroVehiculo?: (number | null) | Vehiculo;
   updatedAt?: string | null;
