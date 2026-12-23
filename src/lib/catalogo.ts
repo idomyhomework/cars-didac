@@ -9,6 +9,7 @@ import {
   transmisionOptions,
 } from '../fields/options'
 import { slugify } from '../fields/slug'
+import type { Vehiculo } from '../payload-types'
 
 /**
  * Reglas del catálogo como funciones puras, sin acceso a red ni base de datos.
@@ -16,10 +17,13 @@ import { slugify } from '../fields/slug'
  * Visibilidad se filtra aquí de forma explícita.
  */
 
+/** Estados comerciales del Stock. */
+const ESTADOS_STOCK: Vehiculo['estadoComercial'][] = ['disponible', 'reservado']
+
 /** Condiciones del Stock: publicado y con Estado comercial disponible o reservado. */
 export const stockCondiciones = (): Where[] => [
   { _status: { equals: 'published' } },
-  { estadoComercial: { in: ['disponible', 'reservado'] } },
+  { estadoComercial: { in: ESTADOS_STOCK } },
 ]
 
 /** Vehículos Destacados de la portada: siempre del Stock. */
@@ -196,16 +200,62 @@ export const leerFiltros = (params: Record<string, Parametro>): FiltrosVehiculos
 
 const MENSAJE_WHATSAPP_GENERICO = 'Hola, me gustaría recibir información sobre vuestros vehículos.'
 
-/**
- * Enlace de WhatsApp sin Vehículo asociado (cabecera, pie, botón flotante).
- * Devuelve null si no hay número configurado, para no pintar un botón roto.
- */
-export const buildWhatsAppLinkGenerico = (telefono: string | null | undefined): string | null => {
+/** Devuelve null si no hay número configurado, para no pintar un botón roto. */
+const enlaceWhatsApp = (telefono: string | null | undefined, mensaje: string): string | null => {
   // wa.me exige solo dígitos con prefijo internacional, sin «+» ni «00».
   const digitos = (telefono ?? '').replace(/\D/g, '').replace(/^00/, '')
   const esMovilSinPrefijo = /^[67]\d{8}$/.test(digitos)
   const numero = esMovilSinPrefijo ? `34${digitos}` : digitos
-  return numero
-    ? `https://wa.me/${numero}?text=${encodeURIComponent(MENSAJE_WHATSAPP_GENERICO)}`
-    : null
+  return numero ? `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}` : null
+}
+
+/** Enlace de WhatsApp sin Vehículo asociado (cabecera, pie, botón flotante). */
+export const buildWhatsAppLinkGenerico = (telefono: string | null | undefined): string | null =>
+  enlaceWhatsApp(telefono, MENSAJE_WHATSAPP_GENERICO)
+
+type Nombre = Pick<Vehiculo, 'marca' | 'modelo' | 'version'>
+
+/** Nombre completo de un Vehículo: marca, modelo y versión, si la tiene. */
+export const nombreVehiculo = ({ marca, modelo, version }: Nombre): string =>
+  [marca, modelo, version].filter(Boolean).join(' ')
+
+/** Enlace de WhatsApp de una Ficha: el mensaje identifica el Vehículo y lleva su URL absoluta. */
+export const buildWhatsAppLink = (
+  vehiculo: Nombre,
+  telefonoEmpresa: string | null | undefined,
+  urlFicha: string,
+): string | null =>
+  enlaceWhatsApp(telefonoEmpresa, `Hola, me interesa el ${nombreVehiculo(vehiculo)}: ${urlFicha}`)
+
+const MAX_SIMILARES = 4
+const MARGEN_PRECIO = 0.25
+
+type DatosSimilitud = Pick<
+  Vehiculo,
+  'id' | 'marca' | 'carroceria' | 'precio' | 'estadoComercial' | '_status' | 'createdAt'
+>
+
+const esDelStock = ({ _status, estadoComercial }: DatosSimilitud) =>
+  _status === 'published' && ESTADOS_STOCK.includes(estadoComercial)
+
+/**
+ * Vehículos del Stock para el final de una Ficha: misma marca o misma carrocería y
+ * precio ±25 %. Si no llegan a cuatro, completa con los últimos publicados.
+ */
+export const vehiculosSimilares = <T extends DatosSimilitud>(
+  vehiculo: DatosSimilitud,
+  candidatos: T[],
+): T[] => {
+  const esSimilar = ({ marca, carroceria, precio }: T) =>
+    (marca === vehiculo.marca || carroceria === vehiculo.carroceria) &&
+    Math.abs(precio - vehiculo.precio) <= vehiculo.precio * MARGEN_PRECIO
+
+  const recientes = candidatos
+    .filter((candidato) => candidato.id !== vehiculo.id && esDelStock(candidato))
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+
+  return [
+    ...recientes.filter(esSimilar),
+    ...recientes.filter((candidato) => !esSimilar(candidato)),
+  ].slice(0, MAX_SIMILARES)
 }

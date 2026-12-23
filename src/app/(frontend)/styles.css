@@ -566,6 +566,331 @@ a {
   }
 }
 
+/* ----- Ficha ----- */
+
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ficha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+  padding-block: 0 1rem;
+}
+
+.ficha h1 {
+  font-size: clamp(1.9rem, 3.2vw, 2.9rem);
+  overflow-wrap: break-word;
+}
+
+.ficha h2 {
+  margin-bottom: 1rem;
+  font-size: clamp(1.35rem, 2vw, 1.7rem);
+}
+
+/* En móvil la foto va de borde a borde. */
+.galeria {
+  min-width: 0;
+  margin-inline: calc(-1 * var(--margen));
+}
+
+.galeria button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.galeria-principal {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: var(--antracita);
+}
+
+.galeria-principal img,
+.galeria-miniaturas img {
+  object-fit: cover;
+}
+
+.galeria-principal:focus-visible,
+.galeria-miniaturas button:focus-visible {
+  outline-offset: -3px;
+}
+
+.galeria-ampliar {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.35rem 0.75rem;
+  background: var(--negro);
+  font-size: 0.925rem;
+  font-weight: 700;
+}
+
+.galeria-miniaturas {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding-inline: var(--margen);
+  overflow-x: auto;
+}
+
+.galeria-miniaturas button {
+  position: relative;
+  display: block;
+  width: 6.5rem;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 0;
+  background: var(--antracita);
+}
+
+.galeria-miniaturas button[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--azul-claro);
+}
+
+.visor {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+/* Solo abierto: si no, se vería también cerrado. */
+.visor[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+body:has(.visor[open]) {
+  overflow: hidden;
+}
+
+.visor-foto {
+  position: relative;
+}
+
+.visor-foto img {
+  object-fit: contain;
+}
+
+.visor-controles {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem var(--margen) max(0.75rem, env(safe-area-inset-bottom));
+  white-space: nowrap;
+}
+
+.visor-controles button {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid #6b7686;
+  border-radius: 0.25rem;
+  background: none;
+  font-weight: 600;
+}
+
+.visor-controles button:hover {
+  background: var(--antracita-clara);
+}
+
+.visor-controles .visor-cerrar {
+  margin-left: auto;
+}
+
+.ficha-resumen {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 1.1rem;
+  min-width: 0;
+}
+
+.ficha-estado {
+  padding: 0.25rem 0.65rem;
+  background: var(--blanco);
+  color: var(--negro);
+  font-weight: 700;
+}
+
+.ficha-estado--disponible {
+  background: var(--antracita-clara);
+  color: var(--blanco);
+}
+
+.ficha-precio {
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.ficha-aviso {
+  max-width: 46ch;
+  font-size: 1.0625rem;
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 1rem 1.5rem;
+  width: 100%;
+}
+
+.datos dt {
+  color: var(--acero);
+  font-size: 0.925rem;
+}
+
+.datos dd {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.ficha-contacto {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.ficha-contacto .boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.boton--contorno {
+  box-shadow: inset 0 0 0 1px #6b7686;
+  background: none;
+}
+
+.boton--contorno:hover {
+  background: var(--antracita-clara);
+}
+
+.ficha-detalle {
+  display: grid;
+  gap: 2.75rem;
+  min-width: 0;
+  padding-top: 1.25rem;
+}
+
+.texto {
+  display: grid;
+  gap: 1rem;
+  max-width: 68ch;
+  font-size: 1.0625rem;
+  overflow-wrap: break-word;
+}
+
+.texto ul {
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.texto img {
+  max-width: 100%;
+  height: auto;
+}
+
+.ficha-equipamiento {
+  padding-left: 1.1rem;
+  list-style: disc;
+  columns: 18rem;
+  column-gap: 2.5rem;
+}
+
+.ficha-equipamiento li {
+  margin-bottom: 0.4rem;
+  break-inside: avoid;
+}
+
+.ficha-equipamiento li::marker {
+  color: var(--azul-claro);
+}
+
+.ficha-servicios {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.compartir ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+
+.compartir a,
+.compartir button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.compartir a:hover,
+.compartir button:hover {
+  color: var(--azul-claro);
+}
+
+.compartir p {
+  min-height: 1.55em;
+  color: var(--acero);
+}
+
+@media (min-width: 64rem) {
+  .ficha {
+    grid-template-columns: minmax(0, 1.75fr) minmax(20rem, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 2rem 3rem;
+    padding-top: 2rem;
+  }
+
+  .galeria {
+    margin-inline: 0;
+  }
+
+  .galeria-miniaturas {
+    padding-inline: 0;
+  }
+
+  .ficha-resumen {
+    position: sticky;
+    top: calc(var(--alto-cabecera) + 1.5rem);
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+  }
+}
+
 /* ----- Vehículo a la carta ----- */
 
 .carta {

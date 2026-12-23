@@ -8,6 +8,7 @@ import {
   combustibleOptions,
   distintivoOptions,
   estadoComercialOptions,
+  serviciosOptions,
   traccionOptions,
   transmisionOptions,
 } from '../fields/options'
@@ -216,12 +217,7 @@ export const Vehiculos: CollectionConfig = {
               type: 'select',
               hasMany: true,
               label: 'Servicios asociados',
-              options: [
-                { label: 'Garantía', value: 'garantia' },
-                { label: 'Financiación', value: 'financiacion' },
-                { label: 'Transporte nacional', value: 'transporte' },
-                { label: 'Cambio de titularidad', value: 'cambio_titularidad' },
-              ],
+              options: serviciosOptions,
             },
           ],
         },

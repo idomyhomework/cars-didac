@@ -17,3 +17,6 @@ para anclar el formulario de consulta)
 - [ ] Ambos formularios exigen aceptar la política de privacidad y pasan por el mismo antispam que el ticket 06.
 - [ ] Ambos tipos de Solicitud generan su email de notificación interna correspondiente.
 - [ ] Ambos formularios muestran una confirmación clara de envío al visitante.
+
+**Nota:** la ficha (ticket 04) aún no tiene ningún formulario: hay que crearlo aquí,
+junto a los botones de contacto.

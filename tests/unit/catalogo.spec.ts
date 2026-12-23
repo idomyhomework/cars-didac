@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest'
 
 import {
   buildVehiculosWhere,
+  buildWhatsAppLink,
   buildWhatsAppLinkGenerico,
   destacadosWhere,
   leerFiltros,
   ordenarVehiculos,
+  vehiculosSimilares,
 } from '../../src/lib/catalogo'
 
 describe('destacadosWhere', () => {
@@ -43,6 +45,38 @@ describe('buildWhatsAppLinkGenerico', () => {
 
   it.each([undefined, null, '', '   ', 'pendiente'])('sin número (%s) no hay enlace', (telefono) => {
     expect(buildWhatsAppLinkGenerico(telefono)).toBeNull()
+  })
+})
+
+describe('buildWhatsAppLink', () => {
+  const m4 = { marca: 'BMW', modelo: 'M4', version: 'Competition' }
+  const url = 'https://ejemplo.es/vehiculos/bmw-m4-competition-2021'
+
+  it('abre wa.me con un mensaje que identifica el Vehículo y enlaza su Ficha', () => {
+    const enlace = new URL(buildWhatsAppLink(m4, '+34 631 346 036', url)!)
+
+    expect(enlace.origin + enlace.pathname).toBe('https://wa.me/34631346036')
+    expect(enlace.searchParams.get('text')).toBe(
+      'Hola, me interesa el BMW M4 Competition: https://ejemplo.es/vehiculos/bmw-m4-competition-2021',
+    )
+  })
+
+  it.each([null, undefined, ''])('omite la versión si no la tiene (%j)', (version) => {
+    const enlace = new URL(buildWhatsAppLink({ ...m4, version }, '34631346036', url)!)
+
+    expect(enlace.searchParams.get('text')).toBe(`Hola, me interesa el BMW M4: ${url}`)
+  })
+
+  it('conserva los caracteres especiales del nombre', () => {
+    const enlace = new URL(
+      buildWhatsAppLink({ marca: 'Citroën', modelo: 'C4 & DS', version: '100% #1' }, '34631346036', url)!,
+    )
+
+    expect(enlace.searchParams.get('text')).toContain('Citroën C4 & DS 100% #1')
+  })
+
+  it('sin número no hay enlace', () => {
+    expect(buildWhatsAppLink(m4, null, url)).toBeNull()
   })
 })
 
@@ -226,5 +260,85 @@ describe('leerFiltros', () => {
       q: 'BMW',
       marca: 'a'.repeat(100),
     })
+  })
+})
+
+describe('vehiculosSimilares', () => {
+  type Candidato = Parameters<typeof vehiculosSimilares>[0]
+
+  /** Por defecto, un Vehículo del Stock que no se parece en nada al de la Ficha. */
+  const candidato = (id: number, datos: Partial<Candidato> = {}): Candidato => ({
+    id,
+    marca: 'Seat',
+    carroceria: 'familiar',
+    precio: 10000,
+    estadoComercial: 'disponible',
+    _status: 'published',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    ...datos,
+  })
+  const ficha = candidato(1, { marca: 'BMW', carroceria: 'coupe', precio: 40000 })
+  const parecido = { marca: 'BMW', precio: 40000 }
+  const dia = (n: number) => ({ createdAt: `2026-02-0${n}T00:00:00.000Z` })
+  const ids = (candidatos: Candidato[], vehiculo = ficha) =>
+    vehiculosSimilares(vehiculo, candidatos).map(({ id }) => id)
+  /** Cuatro que no cumplen el criterio pero son más recientes: ocupan los huecos que queden. */
+  const relleno = [11, 12, 13, 14].map((id) => candidato(id, dia(9)))
+
+  it.each([
+    ['misma marca', { marca: 'BMW', carroceria: 'suv', precio: 40000 }],
+    ['misma carrocería', { marca: 'Audi', carroceria: 'coupe', precio: 40000 }],
+    ['un 25 % más barato', { marca: 'BMW', precio: 30000 }],
+    ['un 25 % más caro', { marca: 'BMW', precio: 50000 }],
+    ['reservado, que sigue en el Stock', { ...parecido, estadoComercial: 'reservado' }],
+  ] as [string, Partial<Candidato>][])('prefiere uno con %s a otros más recientes', (_caso, datos) => {
+    expect(ids([...relleno, candidato(2, datos)])[0]).toBe(2)
+  })
+
+  it.each([
+    ['otra marca y otra carrocería', { precio: 40000 }],
+    ['precio por debajo del 25 %', { marca: 'BMW', precio: 29999 }],
+    ['precio por encima del 25 %', { marca: 'BMW', precio: 50001 }],
+  ] as [string, Partial<Candidato>][])('no da preferencia a uno con %s', (_caso, datos) => {
+    expect(ids([...relleno, candidato(2, datos)])).not.toContain(2)
+  })
+
+  it('muestra como máximo 4, los últimos publicados', () => {
+    const candidatos = [3, 6, 2, 5, 4].map((n) => candidato(n, { ...parecido, ...dia(n) }))
+
+    expect(ids(candidatos)).toEqual([6, 5, 4, 3])
+  })
+
+  it('si no llegan a 4, completa con los últimos publicados', () => {
+    expect(
+      ids([
+        candidato(2, { ...parecido, ...dia(1) }),
+        candidato(3, dia(2)),
+        candidato(4, dia(5)),
+        candidato(5, dia(3)),
+        candidato(6, dia(4)),
+      ]),
+    ).toEqual([2, 4, 6, 5])
+  })
+
+  it.each([
+    ['vendidos', { estadoComercial: 'vendido' }],
+    ['borradores', { _status: 'draft' }],
+  ] as [string, Partial<Candidato>][])('nunca muestra %s, ni parecidos ni de relleno', (_caso, fuera) => {
+    expect(ids([candidato(2, { ...parecido, ...fuera }), candidato(3, fuera), candidato(4)])).toEqual([4])
+  })
+
+  it('no incluye el propio Vehículo', () => {
+    expect(ids([ficha, candidato(2)])).toEqual([2])
+  })
+
+  it('también funciona desde la Ficha de un vendido', () => {
+    const vendido = { ...ficha, estadoComercial: 'vendido' as const }
+
+    expect(ids([vendido, candidato(2, parecido)], vendido)).toEqual([2])
+  })
+
+  it('sin candidatos no hay similares', () => {
+    expect(ids([])).toEqual([])
   })
 })

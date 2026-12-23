@@ -1,5 +1,8 @@
 export type Opcion = { label: string; value: string }
 
+export const etiqueta = (opciones: Opcion[], valor: string | null | undefined) =>
+  opciones.find(({ value }) => value === valor)?.label
+
 /** Opciones de dominio compartidas entre Vehículos y el formulario «a la carta». */
 
 export const estadoComercialOptions: Opcion[] = [
@@ -48,4 +51,11 @@ export const distintivoOptions: Opcion[] = [
   { label: 'C', value: 'c' },
   { label: 'B', value: 'b' },
   { label: 'Sin distintivo', value: 'sin' },
+]
+
+export const serviciosOptions: Opcion[] = [
+  { label: 'Garantía', value: 'garantia' },
+  { label: 'Financiación', value: 'financiacion' },
+  { label: 'Transporte nacional', value: 'transporte' },
+  { label: 'Cambio de titularidad', value: 'cambio_titularidad' },
 ]
