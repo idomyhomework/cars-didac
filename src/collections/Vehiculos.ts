@@ -7,6 +7,7 @@ import {
   carroceriaOptions,
   combustibleOptions,
   distintivoOptions,
+  estadoComercialOptions,
   traccionOptions,
   transmisionOptions,
 } from '../fields/options'
@@ -63,11 +64,7 @@ export const Vehiculos: CollectionConfig = {
       required: true,
       defaultValue: 'disponible',
       index: true,
-      options: [
-        { label: 'Disponible', value: 'disponible' },
-        { label: 'Reservado', value: 'reservado' },
-        { label: 'Vendido', value: 'vendido' },
-      ],
+      options: estadoComercialOptions,
       admin: {
         position: 'sidebar',
         description: 'Vendido sale del Stock y pasa al Archivo; la ficha sigue visible.',

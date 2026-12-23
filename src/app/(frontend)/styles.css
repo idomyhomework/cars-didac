@@ -408,6 +408,11 @@ a {
   font-weight: 700;
 }
 
+.tarjeta-estado--disponible {
+  background: var(--negro);
+  color: var(--blanco);
+}
+
 .tarjeta h3 {
   margin-top: 1rem;
   font-size: 1.25rem;
@@ -442,6 +447,123 @@ a {
   margin-left: auto;
   color: var(--blanco);
   font-size: 1.2rem;
+}
+
+/* ----- Catálogo ----- */
+
+.catalogo {
+  padding-top: clamp(2rem, 5vw, 3.5rem);
+}
+
+.filtros {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.filtros-principal {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 1rem 0.5rem;
+}
+
+.filtros-principal .campo:last-child {
+  grid-column: 1 / -1;
+}
+
+.filtros .boton {
+  min-height: 3rem;
+  padding-block: 0;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.campo {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.campo span {
+  color: var(--acero);
+  font-size: 0.925rem;
+}
+
+/* 1rem como mínimo: con menos, iOS amplía la página al enfocar el campo. */
+.campo input,
+.campo select {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 0.75rem;
+  border: 1px solid #6b7686;
+  border-radius: 0.25rem;
+  background: var(--antracita);
+  color: var(--blanco);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.campo input::placeholder {
+  color: var(--acero);
+}
+
+.filtros-detalle {
+  border-block: 1px solid var(--antracita-clara);
+}
+
+.filtros-detalle summary {
+  padding-block: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.filtros-detalle .boton {
+  margin-block: 1.25rem;
+}
+
+.filtros-rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+  align-items: end;
+  gap: 1rem;
+  padding-top: 0.5rem;
+}
+
+.filtros-quitar {
+  justify-self: start;
+  padding-block: 0.5rem;
+}
+
+.catalogo-total {
+  margin-block: 1.5rem;
+  font-size: 1.25rem;
+}
+
+.catalogo-vacio {
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+  padding-block: 1rem 3rem;
+  font-size: 1.125rem;
+}
+
+@media (min-width: 56rem) {
+  .filtros-principal {
+    grid-template-columns: 1fr auto 17rem;
+  }
+
+  .filtros-principal .campo:last-child {
+    grid-column: auto;
+    margin-left: 1rem;
+  }
+
+  .filtros-rejilla {
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  }
 }
 
 /* ----- Vehículo a la carta ----- */

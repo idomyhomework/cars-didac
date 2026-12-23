@@ -1,4 +1,14 @@
-import type { Where } from 'payload'
+import type { Operator, Where } from 'payload'
+
+import {
+  carroceriaOptions,
+  combustibleOptions,
+  distintivoOptions,
+  type Opcion,
+  traccionOptions,
+  transmisionOptions,
+} from '../fields/options'
+import { slugify } from '../fields/slug'
 
 /**
  * Reglas del catálogo como funciones puras, sin acceso a red ni base de datos.
@@ -16,6 +26,173 @@ export const stockCondiciones = (): Where[] => [
 export const destacadosWhere = (): Where => ({
   and: [...stockCondiciones(), { destacado: { equals: true } }],
 })
+
+/** Condiciones del Archivo de vendidos: publicado y vendido. */
+const archivoDeVendidosCondiciones = (): Where[] => [
+  { _status: { equals: 'published' } },
+  { estadoComercial: { equals: 'vendido' } },
+]
+
+/** Filtros del catálogo. Las claves son también los parámetros de la URL de `/vehiculos`. */
+export type FiltrosVehiculos = {
+  /** Búsqueda libre. */
+  q?: string
+  marca?: string
+  modelo?: string
+  precioMin?: number
+  precioMax?: number
+  anioMin?: number
+  anioMax?: number
+  kmMax?: number
+  potenciaMin?: number
+  combustible?: string
+  transmision?: string
+  distintivo?: string
+  carroceria?: string
+  traccion?: string
+  orden?: OrdenVehiculos
+}
+
+/** Campo y operador de Payload que corresponden a cada filtro. */
+const CONDICIONES: Record<Exclude<keyof FiltrosVehiculos, 'q' | 'orden'>, [campo: string, operador: Operator]> = {
+  marca: ['marca', 'equals'],
+  modelo: ['modelo', 'equals'],
+  precioMin: ['precio', 'greater_than_equal'],
+  precioMax: ['precio', 'less_than_equal'],
+  anioMin: ['anio', 'greater_than_equal'],
+  anioMax: ['anio', 'less_than_equal'],
+  kmMax: ['kilometros', 'less_than_equal'],
+  potenciaMin: ['potenciaCV', 'greater_than_equal'],
+  combustible: ['combustible', 'equals'],
+  transmision: ['transmision', 'equals'],
+  distintivo: ['distintivoAmbiental', 'equals'],
+  carroceria: ['carroceria', 'equals'],
+  traccion: ['traccion', 'equals'],
+}
+
+const clavesFiltro = Object.keys(CONDICIONES) as (keyof typeof CONDICIONES)[]
+
+/** Características que un visitante puede escribir en la búsqueda libre. */
+const CARACTERISTICAS: [campo: string, opciones: Opcion[]][] = [
+  ['combustible', combustibleOptions],
+  ['transmision', transmisionOptions],
+  ['carroceria', carroceriaOptions],
+  ['traccion', traccionOptions],
+]
+
+/** Iguala «Automática», «automático» y «automáticos». */
+const raiz = (palabra: string) => slugify(palabra).replace(/[ao]s?$|s$/, '')
+
+const valoresQueCoinciden = (opciones: Opcion[], palabra: string): string[] =>
+  opciones.flatMap(({ label, value }) => {
+    const nombres = [value, ...label.split(/[\s/()]+/)].filter(Boolean)
+    return nombres.some((nombre) => raiz(nombre) === raiz(palabra)) ? [value] : []
+  })
+
+/**
+ * Cada palabra debe aparecer en la marca, el modelo o la versión, o nombrar una
+ * característica: así «BMW automático gasolina» no exige que la versión diga «gasolina».
+ */
+const busquedaCondiciones = (q = ''): Where[] =>
+  q
+    .split(/[\s,;]+/)
+    .map((palabra) => palabra.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
+    .filter(Boolean)
+    .map((palabra) => ({
+      or: [
+        ...['marca', 'modelo', 'version'].map((campo) => ({ [campo]: { contains: palabra } })),
+        ...CARACTERISTICAS.flatMap(([campo, opciones]) => {
+          const valores = valoresQueCoinciden(opciones, palabra)
+          return valores.length > 0 ? [{ [campo]: { in: valores } }] : []
+        }),
+      ],
+    }))
+
+/**
+ * Traduce los filtros a un `where` de Payload, siempre sobre el Stock. El Archivo de
+ * vendidos se pide aparte de los filtros para que la URL nunca pueda activarlo.
+ */
+export const buildVehiculosWhere = (
+  filtros: FiltrosVehiculos,
+  { archivoDeVendidos = false } = {},
+): Where => ({
+  and: [
+    ...(archivoDeVendidos ? archivoDeVendidosCondiciones() : stockCondiciones()),
+    ...clavesFiltro
+      .filter((clave) => filtros[clave] !== undefined)
+      .map((clave): Where => {
+        const [campo, operador] = CONDICIONES[clave]
+        return { [campo]: { [operador]: filtros[clave] } }
+      }),
+    ...busquedaCondiciones(filtros.q),
+  ],
+})
+
+/** Ordenaciones del catálogo. La fecha de publicación es la de alta del Vehículo. */
+const ORDENES = {
+  recientes: { label: 'Últimas publicaciones', sort: [] },
+  'precio-asc': { label: 'Precio: de menor a mayor', sort: ['precio'] },
+  'precio-desc': { label: 'Precio: de mayor a menor', sort: ['-precio'] },
+  'anio-desc': { label: 'Año: más nuevos primero', sort: ['-anio'] },
+  'km-asc': { label: 'Kilómetros: de menos a más', sort: ['kilometros'] },
+}
+
+export type OrdenVehiculos = keyof typeof ORDENES
+
+/** Traduce la ordenación elegida al `sort` de Payload; los empates, por fecha. */
+export const ordenarVehiculos = (orden: OrdenVehiculos = 'recientes'): string[] => [
+  ...ORDENES[orden].sort,
+  '-createdAt',
+]
+
+export const ordenOptions = Object.entries(ORDENES).map(([value, { label }]) => ({ label, value }))
+
+type Parametro = string | string[] | undefined
+
+const leerTexto = (parametro: Parametro): string | undefined => {
+  const texto = Array.isArray(parametro) ? parametro[0] : parametro
+  // Postgres rechaza el carácter nulo.
+  return texto?.replaceAll('\0', '').trim().slice(0, 100) || undefined
+}
+
+/** Acepta la cifra como se escribe en España: «30.000», «30 000 €», «30.000,50», «80.000 km». */
+const CIFRA = /^(\d{1,3}(?:[.\s]\d{3})+|\d+)(?:,\d+)?\s*(?:€|euros|km|cv)?$/i
+
+const leerNumero = (parametro: Parametro): number | undefined => {
+  const entero = CIFRA.exec(leerTexto(parametro) ?? '')?.[1].replace(/\D/g, '')
+  return entero && entero.length <= 9 ? Number(entero) : undefined
+}
+
+const leerOpcion = (parametro: Parametro, opciones: Opcion[]): string | undefined => {
+  const texto = leerTexto(parametro)
+  return opciones.some(({ value }) => value === texto)
+    ? texto
+    : undefined
+}
+
+/** Lee los filtros de la URL y descarta en silencio lo que no sea válido. */
+export const leerFiltros = (params: Record<string, Parametro>): FiltrosVehiculos => {
+  const filtros: FiltrosVehiculos = {
+    q: leerTexto(params.q),
+    marca: leerTexto(params.marca),
+    modelo: leerTexto(params.modelo),
+    precioMin: leerNumero(params.precioMin),
+    precioMax: leerNumero(params.precioMax),
+    anioMin: leerNumero(params.anioMin),
+    anioMax: leerNumero(params.anioMax),
+    kmMax: leerNumero(params.kmMax),
+    potenciaMin: leerNumero(params.potenciaMin),
+    combustible: leerOpcion(params.combustible, combustibleOptions),
+    transmision: leerOpcion(params.transmision, transmisionOptions),
+    distintivo: leerOpcion(params.distintivo, distintivoOptions),
+    carroceria: leerOpcion(params.carroceria, carroceriaOptions),
+    traccion: leerOpcion(params.traccion, traccionOptions),
+    orden: leerOpcion(params.orden, ordenOptions) as OrdenVehiculos | undefined,
+  }
+  return Object.fromEntries(
+    Object.entries(filtros).filter(([, valor]) => valor !== undefined),
+  ) as FiltrosVehiculos
+}
 
 const MENSAJE_WHATSAPP_GENERICO = 'Hola, me gustaría recibir información sobre vuestros vehículos.'
 

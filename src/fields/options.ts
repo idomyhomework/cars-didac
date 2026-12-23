@@ -1,8 +1,14 @@
-import type { Option } from 'payload'
+export type Opcion = { label: string; value: string }
 
 /** Opciones de dominio compartidas entre Vehículos y el formulario «a la carta». */
 
-export const combustibleOptions: Option[] = [
+export const estadoComercialOptions: Opcion[] = [
+  { label: 'Disponible', value: 'disponible' },
+  { label: 'Reservado', value: 'reservado' },
+  { label: 'Vendido', value: 'vendido' },
+]
+
+export const combustibleOptions: Opcion[] = [
   { label: 'Gasolina', value: 'gasolina' },
   { label: 'Diésel', value: 'diesel' },
   { label: 'Híbrido', value: 'hibrido' },
@@ -12,18 +18,18 @@ export const combustibleOptions: Option[] = [
   { label: 'GNC', value: 'gnc' },
 ]
 
-export const transmisionOptions: Option[] = [
+export const transmisionOptions: Opcion[] = [
   { label: 'Manual', value: 'manual' },
   { label: 'Automático', value: 'automatico' },
 ]
 
-export const traccionOptions: Option[] = [
+export const traccionOptions: Opcion[] = [
   { label: 'Delantera', value: 'delantera' },
   { label: 'Trasera', value: 'trasera' },
   { label: 'Total (4x4)', value: 'total' },
 ]
 
-export const carroceriaOptions: Option[] = [
+export const carroceriaOptions: Opcion[] = [
   { label: 'Berlina', value: 'berlina' },
   { label: 'SUV / Todoterreno', value: 'suv' },
   { label: 'Familiar', value: 'familiar' },
@@ -36,7 +42,7 @@ export const carroceriaOptions: Option[] = [
   { label: 'Otro', value: 'otro' },
 ]
 
-export const distintivoOptions: Option[] = [
+export const distintivoOptions: Opcion[] = [
   { label: 'CERO', value: 'cero' },
   { label: 'ECO', value: 'eco' },
   { label: 'C', value: 'c' },
