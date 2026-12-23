@@ -1,6 +1,8 @@
+import { rm } from 'fs/promises'
+
 import pg from 'pg'
 
-import { maintenanceUrl, TEST_DATABASE_URL, testDatabaseName } from './testDatabase'
+import { maintenanceUrl, TEST_DATABASE_URL, TEST_MEDIA_DIR, testDatabaseName } from './testDatabase'
 
 /**
  * Recrea la base de test desde cero antes de la suite y la borra al acabar.
@@ -29,8 +31,14 @@ const createTestDatabase = () =>
     await client.query(`CREATE DATABASE ${db}`)
   })
 
+const removeTestMedia = () => rm(TEST_MEDIA_DIR, { recursive: true, force: true })
+
 export async function setup(): Promise<() => Promise<void>> {
   await dropTestDatabase()
+  await removeTestMedia()
   await createTestDatabase()
-  return dropTestDatabase
+  return async () => {
+    await dropTestDatabase()
+    await removeTestMedia()
+  }
 }

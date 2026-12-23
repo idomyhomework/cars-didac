@@ -13,6 +13,8 @@
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
     "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint .",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
+    "seed:demo": "cross-env NODE_OPTIONS=--no-deprecation payload run seed/ejecutar.ts",
+    "seed:demo:clean": "cross-env NODE_OPTIONS=--no-deprecation payload run seed/ejecutar.ts limpiar",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "test": "cross-env NODE_OPTIONS=--no-deprecation vitest run",
     "test:watch": "cross-env NODE_OPTIONS=--no-deprecation vitest"

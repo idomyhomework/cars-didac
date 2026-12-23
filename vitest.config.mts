@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config'
 
-import { TEST_DATABASE_URL } from './tests/testDatabase'
+import { TEST_DATABASE_URL, TEST_MEDIA_DIR } from './tests/testDatabase'
 
 export default defineConfig({
   test: {
@@ -11,6 +11,7 @@ export default defineConfig({
     env: {
       DATABASE_URL: TEST_DATABASE_URL,
       PAYLOAD_SECRET: 'secreto-solo-para-tests',
+      MEDIA_DIR: TEST_MEDIA_DIR,
     },
     // Las suites de integración comparten una base: sin paralelismo entre ficheros.
     fileParallelism: false,

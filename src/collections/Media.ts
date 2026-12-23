@@ -18,6 +18,8 @@ export const Media: CollectionConfig = {
     delete: isStaff,
   },
   upload: {
+    // Los tests la apuntan a una carpeta temporal para no tocar las fotos de desarrollo.
+    staticDir: process.env.MEDIA_DIR || 'media',
     mimeTypes: ['image/*'],
     focalPoint: true,
     formatOptions: {

@@ -1,3 +1,6 @@
+import os from 'os'
+import path from 'path'
+
 /**
  * Base de datos de test desechable. Vive en el mismo servidor Postgres local
  * que la de desarrollo, pero con otro nombre; se puede apuntar a otro servidor
@@ -26,3 +29,6 @@ export function maintenanceUrl(url: string): string {
   u.pathname = '/postgres'
   return u.toString()
 }
+
+/** Carpeta temporal para las imágenes que suben los tests; nunca la `media/` de desarrollo. */
+export const TEST_MEDIA_DIR = path.join(os.tmpdir(), 'platinumdidaccars-test-media')
