@@ -877,6 +877,14 @@ select {
   letter-spacing: 0;
 }
 
+.catalogo-intro {
+  margin-block: var(--e3) var(--e5);
+}
+
+.catalogo-intro a {
+  color: var(--enlace);
+}
+
 .catalogo-vacio {
   display: grid;
   justify-items: start;

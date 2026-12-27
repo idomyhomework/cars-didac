@@ -68,7 +68,8 @@ export const Vehiculos: CollectionConfig = {
       options: estadoComercialOptions,
       admin: {
         position: 'sidebar',
-        description: 'Vendido sale del Stock y pasa al Archivo; la ficha sigue visible.',
+        description:
+          'Vendido sale del Stock y pasa al Archivo; la ficha sigue visible. Si la foto muestra una matrícula o a un cliente sin su autorización, pasa el Vehículo a borrador.',
       },
     },
     {

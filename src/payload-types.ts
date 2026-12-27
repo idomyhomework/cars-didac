@@ -133,7 +133,7 @@ export interface Vehiculo {
   id: number;
   titulo?: string | null;
   /**
-   * Vendido sale del Stock y pasa al Archivo; la ficha sigue visible.
+   * Vendido sale del Stock y pasa al Archivo; la ficha sigue visible. Si la foto muestra una matrícula o a un cliente sin su autorización, pasa el Vehículo a borrador.
    */
   estadoComercial: 'disponible' | 'reservado' | 'vendido';
   /**
