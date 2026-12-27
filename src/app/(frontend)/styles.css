@@ -1,17 +1,63 @@
+/*
+ * Una sola escala para toda la web:
+ * - Espacios: 4, 8, 16, 24, 32, 48 y 80 px.
+ * - Texto: 14, 16 y 20 px más los dos títulos, en pesos 400 y 700.
+ * - Radios: 4 px en controles, 8 px en fotos y paneles.
+ * Cada color lleva su valor claro y su valor nocturno.
+ */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --negro: #000;
-  --antracita: #15181d;
-  --antracita-clara: #2b3038;
-  --blanco: #fff;
-  --acero: #b3bdca;
   --azul: #1769d1;
-  --azul-claro: #6db5ff;
-  --azul-metalizado: linear-gradient(100deg, #1769d1, #9fd0ff 45%, #2b86ea 70%, #0f4c9c);
+  --azul-oscuro: #0f57b3;
+  --negro: #15181d;
+  --blanco: #fff;
+  --enlace: light-dark(#1769d1, #6db5ff);
+  --fondo: light-dark(#fff, #15181d);
+  --panel: light-dark(#fff, #20252d);
+  --suave: light-dark(#f4f5f7, #1c2027);
+  --banda: light-dark(#15181d, #0d0f13);
+  --tinta: light-dark(#15181d, #fff);
+  --texto: light-dark(#4a515b, #c3cad4);
+  --linea: light-dark(#dfe3e8, #2f3640);
+  --borde: light-dark(#848d99, #6b7685);
 
-  --margen: clamp(1rem, 4vw, 3rem);
-  --alto-cabecera: 5rem;
+  --e1: 0.25rem;
+  --e2: 0.5rem;
+  --e3: 1rem;
+  --e4: 1.5rem;
+  --e5: 2rem;
+  --e6: 3rem;
+  --e7: 5rem;
+
+  --t-nota: 0.875rem;
+  --t-destacado: 1.25rem;
+  --t-seccion: clamp(1.75rem, 2.8vw, 2.5rem);
+  --t-portada: clamp(2.5rem, 4.2vw, 3.75rem);
+
+  --r-control: 4px;
+  --r-foto: 8px;
+
+  --seccion: var(--e7);
+  --margen: max(var(--e3), calc((100vw - 90rem) / 2 + var(--e6)));
+  --alto-cabecera: 4.5rem;
+}
+
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+}
+
+@media (max-width: 63.99rem) {
+  :root {
+    --margen: var(--e5);
+  }
+}
+
+@media (max-width: 47.99rem) {
+  :root {
+    --margen: var(--e3);
+    --seccion: var(--e6);
+  }
 }
 
 * {
@@ -24,10 +70,10 @@ html {
 
 body {
   margin: 0;
-  background: var(--negro);
-  color: var(--blanco);
+  background: var(--fondo);
+  color: var(--texto);
   font-family: var(--fuente), 'Helvetica Neue', Arial, sans-serif;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 h1,
@@ -46,37 +92,49 @@ ul {
 }
 
 h1,
+h2,
+h3,
+dt {
+  color: var(--tinta);
+  font-weight: 700;
+}
+
+h1,
 h2 {
-  font-style: italic;
-  font-weight: 800;
-  font-stretch: 118%;
-  line-height: 1.05;
   letter-spacing: -0.015em;
+  line-height: 1.15;
   text-wrap: balance;
 }
 
-h1 {
-  font-size: clamp(2.1rem, 5.2vw, 4.5rem);
+h1,
+h2 {
+  font-size: var(--t-seccion);
 }
 
-h2 {
-  font-size: clamp(1.65rem, 3.2vw, 2.6rem);
+h3,
+dt {
+  font-size: var(--t-destacado);
+  line-height: 1.3;
 }
 
 a {
   color: inherit;
-  text-underline-offset: 0.25em;
+  text-underline-offset: 0.3em;
+}
+
+button,
+input,
+select {
+  font: inherit;
 }
 
 :focus-visible {
-  outline: 3px solid var(--azul-claro);
+  outline: 2px solid var(--enlace);
   outline-offset: 3px;
 }
 
 .contenedor {
   width: 100%;
-  max-width: 88rem;
-  margin-inline: auto;
   padding-inline: var(--margen);
 }
 
@@ -86,12 +144,21 @@ a {
   height: 1.25rem;
 }
 
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .saltar {
   position: absolute;
   z-index: 30;
-  padding: 0.75rem 1rem;
-  background: var(--blanco);
-  color: var(--negro);
+  padding: var(--e3);
+  background: var(--fondo);
+  color: var(--tinta);
   transform: translateY(-110%);
 }
 
@@ -99,18 +166,80 @@ a {
   transform: none;
 }
 
+/* ----- Botones y etiquetas ----- */
+
 .boton {
-  display: inline-block;
-  padding: 0.9rem 1.75rem;
-  border-radius: 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e2);
+  min-height: 3rem;
+  padding-inline: var(--e5);
+  border: 1px solid var(--azul);
+  border-radius: var(--r-control);
   background: var(--azul);
+  color: var(--blanco);
   font-weight: 700;
   text-decoration: none;
-  transition: background-color 0.2s;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
 }
 
 .boton:hover {
-  background: #0f57b3;
+  border-color: var(--azul-oscuro);
+  background: var(--azul-oscuro);
+}
+
+/* Sobre fondo oscuro fijo. */
+.boton--claro {
+  border-color: var(--blanco);
+  background: none;
+}
+
+.boton--claro:hover {
+  border-color: var(--blanco);
+  background: var(--blanco);
+  color: var(--negro);
+}
+
+.boton--contorno {
+  border-color: var(--borde);
+  background: none;
+  color: var(--tinta);
+}
+
+.boton--contorno:hover {
+  border-color: var(--borde);
+  background: var(--suave);
+}
+
+.boton-icono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--linea);
+  border-radius: var(--r-control);
+  background: none;
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.boton-icono:hover {
+  background: var(--suave);
+}
+
+.etiqueta {
+  padding: var(--e1) var(--e2);
+  border-radius: var(--r-control);
+  background: var(--negro);
+  color: var(--blanco);
+  font-size: var(--t-nota);
 }
 
 /* ----- Logotipo ----- */
@@ -118,35 +247,24 @@ a {
 .logo {
   display: inline-grid;
   justify-items: center;
+  color: var(--tinta);
+  line-height: 1.1;
   text-decoration: none;
-  line-height: 1;
 }
 
-/* width 0 + min-width: que el SVG no ensanche el logotipo más allá del nombre. */
 .logo-silueta {
-  width: 0;
-  min-width: 58%;
-  margin-bottom: -0.1rem;
-  color: var(--azul-claro);
+  width: 6rem;
+  color: var(--enlace);
 }
 
 .logo-nombre {
-  font-size: clamp(0.7rem, 3.6vw, 1.15rem);
-  font-style: italic;
-  font-weight: 800;
-  font-stretch: 122%;
-}
-
-.logo-cars {
-  color: var(--azul-claro);
+  font-weight: 700;
 }
 
 .logo-lema {
-  margin-top: 0.3rem;
-  color: var(--acero);
-  font-size: clamp(0.55rem, 2vw, 0.65rem);
-  letter-spacing: 0.4em;
-  text-indent: 0.4em;
+  margin-top: 2px;
+  color: var(--texto);
+  font-size: 0.75rem;
 }
 
 /* ----- Cabecera ----- */
@@ -155,65 +273,57 @@ a {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: var(--negro);
+  border-bottom: 1px solid var(--linea);
+  background: var(--fondo);
 }
 
 .cabecera-fila {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--e4);
   height: var(--alto-cabecera);
 }
 
-.cabecera-contacto {
+.cabecera-telefono {
   display: flex;
-  gap: 0.5rem;
-}
-
-.nav {
-  margin-left: auto;
-}
-
-.contacto-directo {
-  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: var(--e2);
   min-width: 2.75rem;
   min-height: 2.75rem;
-  font-weight: 600;
+  margin-left: auto;
+  color: var(--tinta);
+  font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
 }
 
-.contacto-directo:hover {
-  color: var(--azul-claro);
+/* Sin teléfono configurado, los botones siguen a la derecha. */
+.nav + .boton-tema {
+  margin-left: auto;
 }
 
-.nav-boton {
-  min-height: 2.75rem;
-  padding: 0 0.65rem;
-  border: 1px solid var(--antracita-clara);
-  border-radius: 0.25rem;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
+.cabecera-telefono:hover,
+.nav a:hover,
+.nav a[aria-current] {
+  color: var(--enlace);
+}
+
+:root[data-tema='oscuro'] .boton-tema .icono:first-child,
+:root:not([data-tema='oscuro']) .boton-tema .icono:last-child {
+  display: none;
 }
 
 .nav a {
+  display: block;
+  color: var(--tinta);
   text-decoration: none;
 }
 
-.nav a:hover,
-.nav a[aria-current] {
-  color: var(--azul-claro);
-}
-
 @media (max-width: 79.99rem) {
-  .contacto-directo span {
-    display: none;
+  /* El botón del menú, en la esquina. */
+  .nav {
+    order: 1;
   }
 
   .nav-lista {
@@ -223,62 +333,75 @@ a {
     left: 0;
     right: 0;
     max-height: calc(100dvh - var(--alto-cabecera));
-    padding: 0.5rem var(--margen) 1.5rem;
+    padding: var(--e3) var(--margen) var(--e5);
     overflow-y: auto;
-    background: var(--antracita);
+    border-block: 1px solid var(--linea);
+    background: var(--fondo);
   }
 
   .nav-lista--abierta {
     display: block;
   }
 
+  .nav-lista li + li {
+    border-top: 1px solid var(--linea);
+  }
+
   .nav-lista a {
-    display: block;
-    padding: 0.75rem 0;
-    font-size: 1.2rem;
-    font-weight: 600;
+    padding-block: var(--e3);
+    font-size: var(--t-destacado);
+    font-weight: 700;
+    line-height: 1.3;
   }
 }
 
 @media (min-width: 80rem) {
+  .nav {
+    margin-inline: auto;
+  }
+
+  .cabecera-telefono,
+  .nav + .boton-tema {
+    margin-left: 0;
+  }
+
   .nav-boton {
     display: none;
   }
 
   .nav-lista {
     display: flex;
-    gap: 1.1rem;
-    font-size: 0.925rem;
-    font-weight: 500;
+    gap: var(--e4);
     white-space: nowrap;
   }
 
-  .cabecera-contacto {
-    gap: 1rem;
-    margin-left: 0.75rem;
-    font-size: 0.925rem;
+  .nav-lista a {
+    padding-block: var(--e2);
   }
 }
 
-/* En móvil no cabe todo: el botón flotante ya da acceso permanente a WhatsApp. */
-@media (max-width: 39.99rem) {
-  .cabecera-contacto .contacto-directo[href^='https://wa.me'] {
+@media (max-width: 47.99rem) {
+  .cabecera-fila {
+    gap: var(--e2);
+  }
+
+  .cabecera-telefono span {
     display: none;
   }
 }
 
-/* ----- Portada: vehículo principal ----- */
+/* ----- Portada: vehículo principal y buscador ----- */
 
 .hero {
-  position: relative;
-  background: var(--antracita);
+  display: grid;
+  background: var(--banda);
+  color: var(--blanco);
 }
 
 .hero-imagen {
   position: relative;
-  aspect-ratio: 4 / 3;
-  max-height: 45svh;
-  width: 100%;
+  order: -1;
+  aspect-ratio: 3 / 2;
   overflow: hidden;
 }
 
@@ -289,82 +412,142 @@ a {
 .hero-silueta {
   position: absolute;
   inset: 0;
-  width: 88%;
+  width: 80%;
   margin: auto;
-  color: var(--azul-claro);
+  color: #6db5ff;
 }
 
 .hero-texto {
-  display: grid;
-  justify-items: start;
-  gap: 1.1rem;
-  padding-block: 1.75rem 2.5rem;
+  padding: var(--e5) var(--margen) var(--e7);
 }
 
 .hero-texto h1 {
-  max-width: 13ch;
+  color: inherit;
+  font-size: var(--t-portada);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
 }
 
 .hero-texto p {
-  max-width: 34ch;
-  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  margin-block: var(--e3) var(--e5);
+  font-size: var(--t-destacado);
+}
+
+.hero-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e3) var(--e4);
 }
 
 .hero-ficha {
-  color: var(--acero);
-  font-size: 0.925rem;
+  padding-block: var(--e2);
+  font-size: var(--t-nota);
 }
 
-.hero-ficha:hover {
-  color: var(--blanco);
+.buscador {
+  position: relative;
+  display: grid;
+  align-items: end;
+  gap: var(--e3);
+  margin-top: calc(-1 * var(--e6));
+  padding: var(--e4);
+  border: 1px solid var(--linea);
+  border-radius: var(--r-foto);
+  background: var(--panel);
 }
 
-@media (min-width: 56rem) {
+@media (min-width: 48rem) {
   .hero {
-    display: grid;
-    align-items: center;
-    min-height: min(44rem, calc(100svh - var(--alto-cabecera)));
+    grid-template-columns: 2fr 3fr;
   }
 
   .hero-imagen {
-    position: absolute;
-    inset: 0;
+    order: 0;
+    min-height: 30rem;
     aspect-ratio: auto;
-    max-height: none;
-  }
-
-  /* Asegura el contraste del texto sobre cualquier fotografía. */
-  .hero-imagen::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, rgb(0 0 0 / 0.88) 20%, rgb(0 0 0 / 0.6) 45%, transparent 75%);
-  }
-
-  .hero-silueta {
-    width: 52%;
-    margin: auto 4% auto auto;
   }
 
   .hero-texto {
-    position: relative;
+    align-self: center;
+    padding: var(--e7) var(--e5) calc(var(--e7) + var(--e6)) var(--margen);
+  }
+
+  .buscador {
+    grid-template-columns: 1fr 1fr;
   }
 }
 
-/* ----- Página no encontrada ----- */
+@media (min-width: 64rem) {
+  .hero-imagen {
+    min-height: 36rem;
+  }
 
-.no-encontrada {
+  .buscador {
+    grid-template-columns: repeat(3, 1fr) auto;
+  }
+}
+
+/* ----- Campos de formulario ----- */
+
+.campo {
   display: grid;
-  justify-items: start;
-  align-content: center;
-  gap: 1.25rem;
-  min-height: 60svh;
+  gap: var(--e2);
+  min-width: 0;
+}
+
+.campo span {
+  color: var(--tinta);
+  font-size: var(--t-nota);
+  font-weight: 700;
+}
+
+/* 1rem como mínimo: con menos, iOS amplía la página al enfocar el campo. */
+.campo input,
+.campo select {
+  width: 100%;
+  height: 3rem;
+  padding-inline: var(--e3);
+  border: 1px solid var(--borde);
+  border-radius: var(--r-control);
+  background: var(--fondo);
+  color: var(--tinta);
+  font-size: 1rem;
+}
+
+.campo select {
+  padding-right: var(--e6);
+  appearance: none;
+  /* Flecha dibujada con dos triángulos, para que siga el color del tema. */
+  background:
+    linear-gradient(45deg, transparent 50%, var(--tinta) 50%) calc(100% - 1.35rem) 55% / 6px 6px
+      no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--tinta) 50%) calc(100% - 1rem) 55% / 6px 6px
+      no-repeat,
+    var(--fondo);
+}
+
+.campo option {
+  background: var(--fondo);
+}
+
+.campo input::placeholder {
+  color: var(--texto);
+  opacity: 1;
+}
+
+.campo :focus-visible {
+  outline-offset: 0;
 }
 
 /* ----- Secciones ----- */
 
 .seccion {
-  padding-block: clamp(3.5rem, 8vw, 6.5rem);
+  padding-block: var(--seccion);
+}
+
+.seccion--seguida {
+  padding-top: 0;
 }
 
 .seccion-cabecera {
@@ -372,25 +555,117 @@ a {
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.75rem 2rem;
-  margin-bottom: 2rem;
+  gap: 0 var(--e3);
 }
+
+.seccion-cabecera a {
+  padding-block: var(--e2);
+  color: var(--enlace);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.seccion-cabecera a:hover {
+  text-decoration: underline;
+}
+
+.carrocerias,
+.seccion-cabecera + .rejilla-vehiculos,
+.servicios {
+  margin-top: var(--e5);
+}
+
+/* ----- Carrocerías ----- */
+
+.carrocerias {
+  display: grid;
+  gap: var(--e3);
+}
+
+.carrocerias a {
+  position: relative;
+  display: block;
+  height: 14rem;
+  padding: var(--e4);
+  overflow: hidden;
+  border-radius: var(--r-foto);
+  background: var(--negro);
+  color: var(--blanco);
+  text-decoration: none;
+}
+
+/* Oscurecida para que el texto se lea sobre cualquier fotografía. */
+.carrocerias img {
+  object-fit: cover;
+  filter: brightness(0.62);
+  transition: filter 0.2s;
+}
+
+.carrocerias a:hover img {
+  filter: brightness(0.8);
+}
+
+.carrocerias :is(h3, p) {
+  position: relative;
+  color: inherit;
+}
+
+@media (min-width: 48rem) {
+  .carrocerias {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e4);
+  }
+
+  /* Crecen para llenar la fila, haya las carrocerías que haya. */
+  .carrocerias li {
+    flex: 1 1 30%;
+  }
+
+  .carrocerias li:first-child {
+    flex: 2 1 60%;
+  }
+
+  .carrocerias a {
+    height: 19rem;
+  }
+}
+
+/* ----- Tarjetas de vehículo ----- */
 
 .rejilla-vehiculos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-  gap: 2.5rem 1.5rem;
+  gap: var(--e6) var(--e4);
+}
+
+@media (min-width: 48rem) {
+  .rejilla-vehiculos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .rejilla-vehiculos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .tarjeta {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .tarjeta-foto {
   position: relative;
-  aspect-ratio: 4 / 3;
+  flex: none;
+  aspect-ratio: 3 / 2;
+  margin-bottom: var(--e3);
   overflow: hidden;
-  background: var(--antracita);
+  border-radius: var(--r-foto);
+  background: var(--suave);
 }
 
 .tarjeta-foto img {
@@ -399,25 +674,8 @@ a {
 
 .tarjeta-estado {
   position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
-  padding: 0.25rem 0.65rem;
-  background: var(--blanco);
-  color: var(--negro);
-  font-size: 0.875rem;
-  font-weight: 700;
-}
-
-.tarjeta-estado--disponible {
-  background: var(--negro);
-  color: var(--blanco);
-}
-
-.tarjeta h3 {
-  margin-top: 1rem;
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.25;
+  top: var(--e2);
+  left: var(--e2);
 }
 
 .tarjeta h3 a {
@@ -432,123 +690,198 @@ a {
 }
 
 .tarjeta:hover h3 a {
-  color: var(--azul-claro);
+  color: var(--enlace);
 }
 
-.tarjeta-datos {
-  display: flex;
-  align-items: baseline;
-  gap: 1rem;
-  margin-top: 0.35rem;
-  color: var(--acero);
+.tarjeta p {
+  font-size: var(--t-nota);
 }
 
-.tarjeta-datos strong {
-  margin-left: auto;
-  color: var(--blanco);
-  font-size: 1.2rem;
+.tarjeta .tarjeta-version {
+  margin-bottom: var(--e2);
+  color: var(--tinta);
+}
+
+/* El precio, siempre abajo: así queda alineado en toda la fila. */
+.tarjeta strong {
+  margin-top: auto;
+  padding-top: var(--e3);
+  color: var(--tinta);
+  font-size: var(--t-destacado);
+  line-height: 1.3;
+}
+
+/* ----- Servicios ----- */
+
+.servicios {
+  display: grid;
+  gap: var(--e4);
+}
+
+.servicios > div {
+  padding-top: var(--e4);
+  border-top: 1px solid var(--borde);
+}
+
+.servicios dt {
+  margin-bottom: var(--e2);
+}
+
+@media (min-width: 48rem) {
+  .servicios {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--e5) var(--e4);
+  }
+}
+
+@media (min-width: 64rem) {
+  .servicios {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ----- Vehículo a la carta ----- */
+
+.carta {
+  background: var(--suave);
+}
+
+.carta-columnas {
+  display: grid;
+  gap: var(--e6);
+  align-items: center;
+  padding-block: var(--seccion);
+}
+
+.carta-texto p {
+  max-width: 34rem;
+  margin-block: var(--e3) var(--e5);
+  font-size: var(--t-destacado);
+}
+
+.carta-foto {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: var(--r-foto);
+}
+
+.carta-foto img {
+  object-fit: cover;
+  object-position: 50% 65%;
+}
+
+@media (max-width: 47.99rem) {
+  .carta-columnas {
+    padding-bottom: 0;
+    text-align: center;
+  }
+
+  .carta-columnas:not(:has(.carta-foto)) {
+    padding-bottom: var(--seccion);
+  }
+
+  .carta-texto .boton {
+    width: 100%;
+  }
+
+  /* En móvil la foto va de borde a borde. */
+  .carta-foto {
+    aspect-ratio: 5 / 4;
+    margin-inline: calc(-1 * var(--margen));
+    border-radius: 0;
+  }
+}
+
+@media (min-width: 48rem) {
+  .carta-columnas {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 64rem) {
+  .carta-columnas {
+    grid-template-columns: 1fr minmax(0, 35rem);
+  }
+}
+
+/* De noche las fotos muy claras deslumbran: se atenúan un poco. */
+:root[data-tema='oscuro'] :is(.hero-imagen, .carta-foto, .tarjeta-foto) img {
+  filter: brightness(0.85);
+}
+
+/* ----- Página no encontrada ----- */
+
+.no-encontrada {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: var(--e4);
+  min-height: 60svh;
 }
 
 /* ----- Catálogo ----- */
 
 .catalogo {
-  padding-top: clamp(2rem, 5vw, 3.5rem);
+  padding-top: var(--e6);
 }
 
 .filtros {
   display: grid;
-  gap: 1rem;
-  margin-top: 1.5rem;
+  gap: var(--e3);
+  margin-top: var(--e4);
 }
 
 .filtros-principal {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: end;
-  gap: 1rem 0.5rem;
+  gap: var(--e3) var(--e2);
 }
 
 .filtros-principal .campo:last-child {
   grid-column: 1 / -1;
 }
 
-.filtros .boton {
-  min-height: 3rem;
-  padding-block: 0;
-  border: 0;
-  color: inherit;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.campo {
-  display: grid;
-  gap: 0.35rem;
-  min-width: 0;
-}
-
-.campo span {
-  color: var(--acero);
-  font-size: 0.925rem;
-}
-
-/* 1rem como mínimo: con menos, iOS amplía la página al enfocar el campo. */
-.campo input,
-.campo select {
-  width: 100%;
-  min-height: 3rem;
-  padding: 0 0.75rem;
-  border: 1px solid #6b7686;
-  border-radius: 0.25rem;
-  background: var(--antracita);
-  color: var(--blanco);
-  font: inherit;
-  font-size: 1rem;
-}
-
-.campo input::placeholder {
-  color: var(--acero);
-}
-
 .filtros-detalle {
-  border-block: 1px solid var(--antracita-clara);
+  border-block: 1px solid var(--linea);
 }
 
 .filtros-detalle summary {
-  padding-block: 0.75rem;
+  padding-block: var(--e3);
+  color: var(--tinta);
   font-weight: 700;
   cursor: pointer;
 }
 
 .filtros-detalle .boton {
-  margin-block: 1.25rem;
+  margin-block: var(--e4);
 }
 
 .filtros-rejilla {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
   align-items: end;
-  gap: 1rem;
-  padding-top: 0.5rem;
+  gap: var(--e3);
 }
 
 .filtros-quitar {
   justify-self: start;
-  padding-block: 0.5rem;
+  padding-block: var(--e2);
+  color: var(--enlace);
 }
 
 .catalogo-total {
-  margin-block: 1.5rem;
-  font-size: 1.25rem;
+  margin-block: var(--e5) var(--e4);
+  font-size: var(--t-destacado);
+  letter-spacing: 0;
 }
 
 .catalogo-vacio {
   display: grid;
   justify-items: start;
-  gap: 1.25rem;
-  padding-block: 1rem 3rem;
-  font-size: 1.125rem;
+  gap: var(--e4);
+  padding-block: var(--e3) var(--e6);
 }
 
 @media (min-width: 56rem) {
@@ -558,7 +891,7 @@ a {
 
   .filtros-principal .campo:last-child {
     grid-column: auto;
-    margin-left: 1rem;
+    margin-left: var(--e3);
   }
 
   .filtros-rejilla {
@@ -568,30 +901,26 @@ a {
 
 /* ----- Ficha ----- */
 
-.solo-lector {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .ficha {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.75rem;
-  padding-block: 0 1rem;
+  gap: var(--e5);
+  padding-bottom: var(--seccion);
+}
+
+.ficha + .seccion {
+  padding-top: var(--e6);
+  border-top: 1px solid var(--linea);
 }
 
 .ficha h1 {
-  font-size: clamp(1.9rem, 3.2vw, 2.9rem);
   overflow-wrap: break-word;
 }
 
 .ficha h2 {
-  margin-bottom: 1rem;
-  font-size: clamp(1.35rem, 2vw, 1.7rem);
+  margin-bottom: var(--e3);
+  font-size: var(--t-destacado);
+  letter-spacing: 0;
 }
 
 /* En móvil la foto va de borde a borde. */
@@ -601,8 +930,6 @@ a {
 }
 
 .galeria button {
-  color: inherit;
-  font: inherit;
   cursor: pointer;
 }
 
@@ -610,11 +937,11 @@ a {
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 3 / 2;
   padding: 0;
   overflow: hidden;
   border: 0;
-  background: var(--antracita);
+  background: var(--suave);
 }
 
 .galeria-principal img,
@@ -629,18 +956,20 @@ a {
 
 .galeria-ampliar {
   position: absolute;
-  right: 0.75rem;
-  bottom: 0.75rem;
-  padding: 0.35rem 0.75rem;
+  right: var(--e3);
+  bottom: var(--e3);
+  padding: var(--e1) var(--e2);
+  border-radius: var(--r-control);
   background: var(--negro);
-  font-size: 0.925rem;
+  color: var(--blanco);
+  font-size: var(--t-nota);
   font-weight: 700;
 }
 
 .galeria-miniaturas {
   display: flex;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
+  gap: var(--e2);
+  margin-top: var(--e2);
   padding-inline: var(--margen);
   overflow-x: auto;
 }
@@ -649,19 +978,23 @@ a {
   position: relative;
   display: block;
   width: 6.5rem;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 3 / 2;
   padding: 0;
+  overflow: hidden;
   border: 0;
-  background: var(--antracita);
+  border-radius: var(--r-control);
+  background: var(--suave);
 }
 
 .galeria-miniaturas button[aria-current]::after {
   content: '';
   position: absolute;
   inset: 0;
-  border: 3px solid var(--azul-claro);
+  border: 3px solid var(--enlace);
+  border-radius: inherit;
 }
 
+/* Las fotos ampliadas se ven siempre sobre negro. */
 .visor {
   width: 100%;
   max-width: none;
@@ -669,8 +1002,9 @@ a {
   max-height: none;
   padding: 0;
   border: 0;
-  background: var(--negro);
+  background: #000;
   color: var(--blanco);
+  color-scheme: dark;
 }
 
 /* Solo abierto: si no, se vería también cerrado. */
@@ -694,22 +1028,23 @@ body:has(.visor[open]) {
 .visor-controles {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem var(--margen) max(0.75rem, env(safe-area-inset-bottom));
+  gap: var(--e2);
+  padding: var(--e3) var(--margen) max(var(--e3), env(safe-area-inset-bottom));
   white-space: nowrap;
 }
 
 .visor-controles button {
   min-height: 2.75rem;
-  padding: 0 0.75rem;
-  border: 1px solid #6b7686;
-  border-radius: 0.25rem;
+  padding: 0 var(--e3);
+  border: 1px solid #6b7685;
+  border-radius: var(--r-control);
   background: none;
-  font-weight: 600;
+  color: inherit;
+  font-weight: 700;
 }
 
 .visor-controles button:hover {
-  background: var(--antracita-clara);
+  background: #2f3640;
 }
 
 .visor-controles .visor-cerrar {
@@ -718,92 +1053,78 @@ body:has(.visor[open]) {
 
 .ficha-resumen {
   display: grid;
-  justify-items: start;
   align-content: start;
-  gap: 1.1rem;
+  justify-items: start;
+  gap: var(--e3);
   min-width: 0;
 }
 
-.ficha-estado {
-  padding: 0.25rem 0.65rem;
-  background: var(--blanco);
-  color: var(--negro);
-  font-weight: 700;
-}
-
 .ficha-estado--disponible {
-  background: var(--antracita-clara);
-  color: var(--blanco);
+  background: var(--suave);
+  color: var(--tinta);
 }
 
 .ficha-precio {
-  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  color: var(--tinta);
+  font-size: var(--t-seccion);
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.15;
 }
 
 .ficha-aviso {
   max-width: 46ch;
-  font-size: 1.0625rem;
 }
 
 .datos {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-  gap: 1rem 1.5rem;
+  gap: var(--e3) var(--e4);
   width: 100%;
 }
 
+.ficha-resumen .datos {
+  padding-block: var(--e4);
+  border-block: 1px solid var(--linea);
+}
+
 .datos dt {
-  color: var(--acero);
-  font-size: 0.925rem;
+  color: var(--texto);
+  font-size: var(--t-nota);
+  font-weight: 400;
 }
 
 .datos dd {
-  font-size: 1.125rem;
+  color: var(--tinta);
   font-weight: 700;
 }
 
 .ficha-contacto {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--e2);
   width: 100%;
-}
-
-.ficha-contacto .boton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-}
-
-.boton--contorno {
-  box-shadow: inset 0 0 0 1px #6b7686;
-  background: none;
-}
-
-.boton--contorno:hover {
-  background: var(--antracita-clara);
+  margin-top: var(--e2);
 }
 
 .ficha-detalle {
   display: grid;
-  gap: 2.75rem;
+  gap: var(--e6);
   min-width: 0;
-  padding-top: 1.25rem;
 }
 
 .texto {
   display: grid;
-  gap: 1rem;
+  gap: var(--e3);
   max-width: 68ch;
-  font-size: 1.0625rem;
   overflow-wrap: break-word;
 }
 
 .texto ul {
-  padding-left: 1.25rem;
+  padding-left: var(--e4);
   list-style: disc;
+}
+
+.texto a {
+  color: var(--enlace);
 }
 
 .texto img {
@@ -812,32 +1133,32 @@ body:has(.visor[open]) {
 }
 
 .ficha-equipamiento {
-  padding-left: 1.1rem;
+  padding-left: var(--e3);
   list-style: disc;
   columns: 18rem;
-  column-gap: 2.5rem;
+  column-gap: var(--e6);
 }
 
 .ficha-equipamiento li {
-  margin-bottom: 0.4rem;
+  margin-bottom: var(--e2);
   break-inside: avoid;
 }
 
 .ficha-equipamiento li::marker {
-  color: var(--azul-claro);
+  color: var(--enlace);
 }
 
 .ficha-servicios {
   display: grid;
-  gap: 0.4rem;
-  font-size: 1.125rem;
-  font-weight: 600;
+  gap: var(--e2);
+  color: var(--tinta);
+  font-weight: 700;
 }
 
 .compartir ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
+  gap: var(--e1) var(--e4);
 }
 
 .compartir a,
@@ -848,34 +1169,36 @@ body:has(.visor[open]) {
   padding: 0;
   border: 0;
   background: none;
-  color: inherit;
-  font: inherit;
-  font-weight: 600;
+  color: var(--tinta);
+  font-weight: 700;
   text-decoration: underline;
-  text-underline-offset: 0.25em;
+  text-underline-offset: 0.3em;
   cursor: pointer;
 }
 
 .compartir a:hover,
 .compartir button:hover {
-  color: var(--azul-claro);
+  color: var(--enlace);
 }
 
 .compartir p {
-  min-height: 1.55em;
-  color: var(--acero);
+  min-height: 1.5em;
 }
 
 @media (min-width: 64rem) {
   .ficha {
     grid-template-columns: minmax(0, 1.75fr) minmax(20rem, 1fr);
     grid-template-rows: auto 1fr;
-    gap: 2rem 3rem;
-    padding-top: 2rem;
+    gap: var(--e6);
+    padding-top: var(--e5);
   }
 
   .galeria {
     margin-inline: 0;
+  }
+
+  .galeria-principal {
+    border-radius: var(--r-foto);
   }
 
   .galeria-miniaturas {
@@ -884,110 +1207,24 @@ body:has(.visor[open]) {
 
   .ficha-resumen {
     position: sticky;
-    top: calc(var(--alto-cabecera) + 1.5rem);
+    top: calc(var(--alto-cabecera) + var(--e5));
     grid-column: 2;
     grid-row: 1 / span 2;
     align-self: start;
   }
 }
 
-/* ----- Vehículo a la carta ----- */
-
-.carta {
-  position: relative;
-  overflow: hidden;
-  background: var(--antracita);
-}
-
-.carta::before {
-  content: '';
-  display: block;
-  height: 3px;
-  background: var(--azul-metalizado);
-}
-
-.carta-silueta {
-  position: absolute;
-  right: -6%;
-  bottom: 12%;
-  width: min(62rem, 70%);
-  color: var(--antracita-clara);
-}
-
-.carta-texto {
-  position: relative;
-  display: grid;
-  justify-items: start;
-  gap: 1.25rem;
-  padding-block: clamp(3.5rem, 8vw, 6.5rem);
-}
-
-.carta-texto h2 {
-  max-width: 18ch;
-}
-
-.carta-texto p {
-  max-width: 42ch;
-  font-size: 1.125rem;
-}
-
-/* ----- Ventajas ----- */
-
-.ventajas {
-  display: grid;
-  gap: 2.5rem;
-}
-
-.ventajas p {
-  max-width: 38ch;
-  margin-top: 1rem;
-  color: var(--acero);
-}
-
-.ventajas p a {
-  color: var(--blanco);
-}
-
-.ventajas dl {
-  display: grid;
-  gap: 2rem 3rem;
-}
-
-.ventajas dt {
-  font-size: 1.2rem;
-  font-weight: 700;
-}
-
-.ventajas dd {
-  max-width: 42ch;
-  margin-top: 0.35rem;
-  color: var(--acero);
-}
-
-@media (min-width: 40rem) {
-  .ventajas dl {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (min-width: 64rem) {
-  .ventajas {
-    grid-template-columns: 2fr 3fr;
-    gap: 4rem;
-  }
-}
-
 /* ----- Pie ----- */
 
 .pie {
-  background: var(--antracita);
+  border-top: 1px solid var(--linea);
 }
 
 .pie-columnas {
   display: grid;
-  gap: 2.5rem;
+  gap: var(--e5);
   /* Hueco inferior para que el botón flotante no tape el contenido. */
-  padding-block: 3.5rem 6.5rem;
+  padding-block: var(--e6) calc(var(--e7) + var(--e3));
 }
 
 .pie a {
@@ -995,46 +1232,60 @@ body:has(.visor[open]) {
 }
 
 .pie a:not(.logo):hover {
-  text-decoration: underline;
+  color: var(--enlace);
 }
 
 .pie-redes {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
-  margin-top: 1.5rem;
+  gap: 0 var(--e4);
+  margin-top: var(--e3);
 }
 
 .pie-nav {
-  display: grid;
-  grid-template-columns: repeat(2, auto);
-  justify-content: start;
-  gap: 0.75rem 2.5rem;
+  columns: 2;
+}
+
+.pie-nav li {
+  break-inside: avoid;
+}
+
+.pie :is(.pie-redes, .pie-nav) a {
+  display: inline-block;
+  padding-block: var(--e2);
 }
 
 .pie-contacto {
   display: grid;
-  justify-items: start;
   align-content: start;
-  gap: 0.75rem;
+  justify-items: start;
   font-style: normal;
 }
 
-.pie-contacto a {
+.pie-contacto > * {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--e2);
+  padding-block: var(--e2);
+  overflow-wrap: anywhere;
 }
 
-.pie-horarios {
-  color: var(--acero);
+.pie-contacto .pie-horarios {
+  display: block;
   white-space: pre-line;
 }
 
-@media (min-width: 56rem) {
+@media (min-width: 48rem) {
   .pie-columnas {
-    grid-template-columns: repeat(3, auto);
-    justify-content: space-between;
+    grid-template-columns: auto 1fr auto;
+    gap: var(--e6);
+    padding-block: var(--e7);
+  }
+}
+
+@media (min-width: 64rem) {
+  .pie-columnas {
+    gap: var(--e6) var(--e7);
   }
 }
 
@@ -1042,41 +1293,15 @@ body:has(.visor[open]) {
 
 .whatsapp-flotante {
   position: fixed;
-  right: max(1rem, env(safe-area-inset-right));
-  bottom: max(1rem, env(safe-area-inset-bottom));
+  right: max(var(--e3), env(safe-area-inset-right));
+  bottom: max(var(--e3), env(safe-area-inset-bottom));
   z-index: 10;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  min-width: 3.5rem;
-  min-height: 3.5rem;
-  border: 1px solid var(--azul-claro);
-  border-radius: 999px;
-  background: var(--negro);
-  font-weight: 700;
-  text-decoration: none;
+  padding-inline: var(--e4);
 }
 
-.whatsapp-flotante:hover {
-  background: var(--antracita-clara);
-}
-
-.whatsapp-flotante .icono {
-  width: 1.75rem;
-  height: 1.75rem;
-  color: #25d366;
-}
-
-@media (max-width: 39.99rem) {
+@media (max-width: 47.99rem) {
   .whatsapp-flotante span {
     display: none;
-  }
-}
-
-@media (min-width: 40rem) {
-  .whatsapp-flotante {
-    padding-inline: 1.1rem 1.4rem;
   }
 }
 

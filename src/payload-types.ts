@@ -717,6 +717,10 @@ export interface Configuracion {
    * Vehículo de la imagen de portada. Si se vende o pasa a borrador, se muestra el primer Destacado.
    */
   heroVehiculo?: (number | null) | Vehiculo;
+  /**
+   * Acompaña a «¿No encuentras el coche que buscas?». Mejor horizontal y de 1600 px de ancho o más. Sin foto, se usa la del vehículo principal.
+   */
+  cartaFoto?: (number | null) | Media;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -737,6 +741,7 @@ export interface ConfiguracionSelect<T extends boolean = true> {
   heroTitular?: T;
   heroSubtitulo?: T;
   heroVehiculo?: T;
+  cartaFoto?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

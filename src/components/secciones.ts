@@ -1,6 +1,5 @@
-/** Mapa del sitio público, compartido por la cabecera y el pie. */
+/** Mapa del sitio público, compartido por la cabecera y el pie. A Inicio lleva el logotipo. */
 export const secciones = [
-  { href: '/', label: 'Inicio' },
   { href: '/vehiculos', label: 'Vehículos' },
   { href: '/vehiculo-a-la-carta', label: 'Vehículo a la carta' },
   { href: '/vehiculos-vendidos', label: 'Vehículos vendidos' },

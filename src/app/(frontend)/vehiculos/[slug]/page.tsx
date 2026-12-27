@@ -200,7 +200,7 @@ export default async function FichaPage({ params }: Props) {
         <GaleriaFotos fotos={getFotos(vehiculo)} />
 
         <div className="ficha-resumen">
-          <p className={`ficha-estado ficha-estado--${estadoComercial}`}>
+          <p className={`etiqueta ficha-estado--${estadoComercial}`}>
             {etiqueta(estadoComercialOptions, estadoComercial)}
           </p>
           <h1>{titulo}</h1>

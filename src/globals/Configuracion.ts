@@ -66,6 +66,16 @@ export const Configuracion: GlobalConfig = {
               admin: { description: 
                   'Vehículo de la imagen de portada. Si se vende o pasa a borrador, se muestra el primer Destacado.' },
             },
+            {
+              name: 'cartaFoto',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Foto de «Vehículo a la carta»',
+              admin: {
+                description:
+                  'Acompaña a «¿No encuentras el coche que buscas?». Mejor horizontal y de 1600 px de ancho o más. Sin foto, se usa la del vehículo principal.',
+              },
+            },
           ],
         },
       ],

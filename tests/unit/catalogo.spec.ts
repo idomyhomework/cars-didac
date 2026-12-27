@@ -4,23 +4,10 @@ import {
   buildVehiculosWhere,
   buildWhatsAppLink,
   buildWhatsAppLinkGenerico,
-  destacadosWhere,
   leerFiltros,
   ordenarVehiculos,
   vehiculosSimilares,
 } from '../../src/lib/catalogo'
-
-describe('destacadosWhere', () => {
-  it('pide solo Destacados publicados y del Stock (disponible o reservado)', () => {
-    expect(destacadosWhere()).toEqual({
-      and: [
-        { _status: { equals: 'published' } },
-        { estadoComercial: { in: ['disponible', 'reservado'] } },
-        { destacado: { equals: true } },
-      ],
-    })
-  })
-})
 
 describe('buildWhatsAppLinkGenerico', () => {
   it('abre wa.me con un mensaje precargado que no menciona ningún Vehículo', () => {

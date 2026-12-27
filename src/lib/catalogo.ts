@@ -26,11 +26,6 @@ export const stockCondiciones = (): Where[] => [
   { estadoComercial: { in: ESTADOS_STOCK } },
 ]
 
-/** Vehículos Destacados de la portada: siempre del Stock. */
-export const destacadosWhere = (): Where => ({
-  and: [...stockCondiciones(), { destacado: { equals: true } }],
-})
-
 /** Condiciones del Archivo de vendidos: publicado y vendido. */
 const archivoDeVendidosCondiciones = (): Where[] => [
   { _status: { equals: 'published' } },

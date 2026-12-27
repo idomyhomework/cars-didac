@@ -8,9 +8,9 @@ export function Logo() {
     <Link href="/" className="logo" aria-label="PLATINUMDIDACCARS, Calidad y Lujo. Ir a Inicio">
       <Silueta className="logo-silueta" />
       <span className="logo-nombre">
-        PLATINUMDIDAC<span className="logo-cars">CARS</span>
+        PLATINUMDIDACCARS
       </span>
-      <span className="logo-lema">CALIDAD Y LUJO</span>
+      <span className="logo-lema">Calidad y Lujo</span>
     </Link>
   )
 }

@@ -1,21 +1,19 @@
 import React from 'react'
 
+import { leerTelefono } from '@/lib/formato'
+
 import { IconoTelefono } from './iconos'
 
 type Props = { telefono: string | null | undefined; className?: string }
 
 /** Llamada directa. No pinta nada si no hay teléfono configurado. */
 export function EnlaceTelefono({ telefono, className }: Props) {
-  const numero = (telefono ?? '').replace(/[^\d+]/g, '')
-  if (!numero) return null
+  const enlace = leerTelefono(telefono)
+  if (!enlace) return null
   return (
-    <a
-      className={className}
-      href={`tel:${numero}`}
-      aria-label={`Llamar al ${telefono}`}
-    >
+    <a className={className} href={enlace.href} aria-label={`Llamar al ${enlace.texto}`}>
       <IconoTelefono />
-      <span>{telefono}</span>
+      <span>{enlace.texto}</span>
     </a>
   )
 }
